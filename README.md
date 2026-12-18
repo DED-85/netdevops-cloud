@@ -8,22 +8,22 @@ Everything is code: **Terraform** builds AWS, a **Helm** chart deploys the app, 
 
 ```mermaid
 flowchart LR
-  dev[git push<br/>netdevops-demo-app] --> gha[GitHub Actions<br/>lint · ~900 tests · gitleaks]
-  gha -- OIDC role --> ecr[(ECR<br/>netdevops-demo:&lt;sha&gt;)]
-  subgraph AWS eu-central-1
-    s3[(S3 state<br/>+ lock file)]
+  dev["git push (netdevops-demo-app)"] --> gha["GitHub Actions: lint, ~900 tests, gitleaks"]
+  gha -- "OIDC role" --> ecr[("ECR: netdevops-demo:sha")]
+  subgraph aws["AWS eu-central-1"]
+    s3[("S3 state + lock file")]
     ecr
-    subgraph VPC 10.20.0.0/16 · 2 AZ
-      subgraph EKS 1.35 · 2 nodes
-        web[web<br/>Django + gunicorn] --> pg[(postgres)]
-        web --> rd[(redis)]
+    subgraph vpc["VPC 10.20.0.0/16, 2 AZ"]
+      subgraph eks["EKS 1.35, 2 nodes"]
+        web["web: Django + gunicorn"] --> pg[("postgres")]
+        web --> rd[("redis")]
       end
-      elb[AWS load balancer]
+      elb["AWS load balancer"]
     end
   end
   ecr --> web
   elb --> web
-  user[browser] --> elb
+  user["browser"] --> elb
 ```
 
 | Part | What | Lives |
