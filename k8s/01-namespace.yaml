@@ -1,0 +1,5 @@
+# Namespace for all parts of the demo (db, redis, web).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: netdevops-demo

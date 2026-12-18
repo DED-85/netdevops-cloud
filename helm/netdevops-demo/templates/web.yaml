@@ -1,0 +1,57 @@
+# Web: the Django app image from ECR.
+# On start: migrate the database -> create fake data (demo_seed) -> serve with gunicorn.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: {{ .Values.web.replicas }}
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: "{{ required "set image.repository (terraform output -raw ecr_repo_url)" .Values.image.repository }}:{{ required "set image.tag (commit SHA of a green CI build)" .Values.image.tag }}"
+          envFrom:
+            - secretRef:
+                name: {{ .Values.secretName }}          # <- all passwords
+          env:
+            - name: ND_DEMO
+              value: "1"                          # demo mode: never connects to network devices
+            - name: POSTGRES_HOST
+              value: postgres                     # <- Service "postgres"
+            - name: REDIS_HOST
+              value: redis                        # <- Service "redis"
+            - name: DJANGO_ALLOWED_HOSTS
+              value: "*"                          # reachable by the load balancer hostname
+            - name: AUTO_BACKUPS_DIR
+              value: /auto_backups
+            - name: BACKUPS_DIR
+              value: /backups
+          command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py demo_seed && gunicorn config.wsgi:application -b 0.0.0.0:8000 -w 2 --timeout 120"]
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          volumeMounts:
+            - name: inventory
+              mountPath: /app/data/private/core   # <- fake devices from the ConfigMap
+              readOnly: true
+            - name: backups
+              mountPath: /auto_backups            # <- demo_seed writes its fake data here
+      volumes:
+        - name: inventory
+          configMap:
+            name: {{ .Values.inventoryConfigMap }}
+        - name: backups
+          emptyDir: {}

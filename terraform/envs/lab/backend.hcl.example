@@ -1,0 +1,2 @@
+# Copy to backend.hcl (git-ignored) and put your state bucket name here.
+bucket = "netdevops-tfstate-<ACCOUNT_ID>"

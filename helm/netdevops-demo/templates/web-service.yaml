@@ -1,0 +1,13 @@
+# Entry: AWS load balancer -> port 80 from the internet -> web pod port 8000 (gunicorn).
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: {{ .Release.Namespace }}
+spec:
+  type: {{ .Values.service.type }}          # <- AWS creates a load balancer
+  selector:
+    app: web                  # <- traffic goes to pods labelled app: web
+  ports:
+    - port: {{ .Values.service.port }}                # <- public port (http)
+      targetPort: 8000        # <- container port (gunicorn)

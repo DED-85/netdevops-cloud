@@ -1,0 +1,16 @@
+# Terraform working directory (providers, 100+ MB)
+.terraform/
+
+# State files - never in Git
+*.tfstate
+*.tfstate.*
+
+# Values that identify the account (bucket name, account ID) - use the *.example files
+*.tfvars
+*.tfvars.json
+backend.hcl
+
+# Secrets
+.env
+*.pem
+*.key

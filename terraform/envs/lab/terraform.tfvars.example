@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+state_bucket_name = "netdevops-tfstate-<ACCOUNT_ID>"

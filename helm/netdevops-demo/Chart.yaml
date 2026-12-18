@@ -1,0 +1,7 @@
+# Helm chart of the NetDevOps demo: Postgres + Redis + Django web + AWS load balancer.
+apiVersion: v2
+name: netdevops-demo
+description: NetDevOps tool - demo copy with fake data (postgres + redis + web + load balancer)
+type: application
+version: 0.2.0          # chart version
+appVersion: "ci"        # the image tag is the commit SHA built by CI, set at install time

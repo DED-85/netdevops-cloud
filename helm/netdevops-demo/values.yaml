@@ -1,0 +1,20 @@
+# Values of the chart. Templates read them as .Values.<name>.
+#
+# image.repository and image.tag are REQUIRED at install time (no account ID in Git):
+#   helm install netdevops-demo helm/netdevops-demo -n netdevops-demo \
+#     --set image.repository=$(terraform -chdir=terraform/envs/lab output -raw ecr_repo_url) \
+#     --set image.tag=<commit sha built by CI>
+
+image:
+  repository: ""                       # ECR repository URL (terraform output ecr_repo_url)
+  tag: ""                              # commit SHA (7 chars) of a green CI build
+
+web:
+  replicas: 1
+
+secretName: netdevops-demo-env         # created by hand from demo/.env.demo (never in Git)
+inventoryConfigMap: netdevops-demo-inventory   # fake core devices, created by hand
+
+service:
+  type: LoadBalancer                   # AWS load balancer, reachable from the internet
+  port: 80
