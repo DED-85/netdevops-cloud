@@ -1,14 +1,39 @@
 # netdevops-cloud
 
-Infrastructure for the **NetDevOps demo**: an AWS lab where a demo copy of my network automation tool ([netdevops-demo-app](https://github.com/DED-85/netdevops-demo-app)) runs on Kubernetes with fake data.
+Infrastructure for the **NetDevOps demo**: an AWS lab where a demo copy of my network automation tool runs on Kubernetes with fake data.
 
-Everything is code: **Terraform** builds AWS, a **Helm** chart deploys the app, and the app repository's **GitHub Actions** pipeline pushes images to ECR through **OIDC** (no stored AWS keys).
+Everything is code: **Terraform** builds AWS, a **Helm** chart deploys the app, and the app repository's **GitHub Actions** pipeline (lint, ~900 tests, gitleaks) pushes images to ECR through **OIDC** (no stored AWS keys).
+
+## The tool
+
+A web tool I built and run in production at an ISP: **800+ access switches** (Cisco / HP / Eltex), core routers and GPON OLTs. Stack: Python, Django, Celery + Redis, PostgreSQL, Netmiko, Ansible, Docker.
+The source code is private; I am happy to walk through it in an interview. The screenshots below are from the demo copy: **fake data only** (`198.18.0.0/15`, `DEMO-*` names), it never connects to a real device.
+
+![Home: Switch_L2, Core_Devices, OLT](docs/img/tool-home.png)
+
+**Core_Devices → Health** - every 5 min: link load, PPPoE sessions, CPU/RAM, BGP, LAG, NAT, optics; 24 h history, Excel export, maintenance mode (no alarms during planned work).
+
+![Core health](docs/img/tool-core-health.png)
+
+**Core_Devices → Topology** - built nightly from CDP/LLDP; LAG links are thick, a lost or new link goes to Telegram.
+
+![Core topology](docs/img/tool-core-topology.png)
+
+**Switch_L2 → Smart config** - bulk VLAN / preset changes on many switches: preview first, then a pilot on 3 switches, the rest only if 3/3 are verified; uplink ports are locked.
+
+![Smart config](docs/img/tool-l2-smart-config.png)
+
+**Switch_L2 → Changes** - night-vs-night config diff of every switch from the nightly backups.
+
+![Changes](docs/img/tool-l2-changes.png)
+
+Also: nightly config backup + full-text search, DHCP snooping monitor and a rogue-DHCP hunter that traces the MAC and shuts the access port (with strict safety rules), compliance rules, syslog, live multi-terminal in the browser, roles and an audit log.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  dev["git push (netdevops-demo-app)"] --> gha["GitHub Actions: lint, ~900 tests, gitleaks"]
+  dev["git push (app repo, private)"] --> gha["GitHub Actions: lint, ~900 tests, gitleaks"]
   gha -- "OIDC role" --> ecr[("ECR: netdevops-demo:sha")]
   subgraph aws["AWS eu-central-1"]
     s3[("S3 state + lock file")]
